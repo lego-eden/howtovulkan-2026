@@ -936,7 +936,7 @@ int main(int argc, char *argv[]) {
     );
     shaderData.view = glm::translate(glm::mat4(1.0f), camPos);
     for (uint32_t i = 0; i < 3; i++) {
-      auto instancePos = glm::vec3((float)(i-1) * 3.0f, 0.0f, 0.0f);
+      auto instancePos = glm::vec3(((float)i - 1.0f) * 3.0f, 0.0f, 0.0f);
       shaderData.model[i] = glm::translate(glm::mat4(1.0f), instancePos) * glm::mat4_cast(glm::quat(objectRotations[i]));
     }
     memcpy(shaderDataBuffers[frameIndex].allocationInfo.pMappedData, &shaderData, sizeof(ShaderData));
