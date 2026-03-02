@@ -19,6 +19,7 @@
 #include <ktxvulkan.h>
 #include <slang.h>
 #include <slang-com-ptr.h>
+#include "validation.hpp"
 
 // types
 struct Vertex {
@@ -129,6 +130,8 @@ int main(int argc, char *argv[]) {
   chk(SDL_Vulkan_LoadLibrary(NULL));
   chk(volkInitialize());
 
+  chk(checkValidationLayerSupport());
+
   // Instance
   VkApplicationInfo appInfo {
     .sType = VK_STRUCTURE_TYPE_APPLICATION_INFO,
@@ -145,9 +148,12 @@ int main(int argc, char *argv[]) {
   }
 
   // create vulkan instance
+  const char *layerName = VALIDATION_LAYER_NAME;
   VkInstanceCreateInfo instanceCreateInfo {
     .sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO,
     .pApplicationInfo = &appInfo,
+    .enabledLayerCount = 1,
+    .ppEnabledLayerNames = &layerName,
     .enabledExtensionCount = instanceExtensionCount,
     .ppEnabledExtensionNames = instanceExtensions,
   };
@@ -171,7 +177,7 @@ int main(int argc, char *argv[]) {
   };
 
   vkGetPhysicalDeviceProperties2(devices[deviceIndex], &deviceProperties);
-  std::cout << "Selected device: " << deviceProperties.properties.deviceName << std::endl;
+  std::cerr << "Selected device: " << deviceProperties.properties.deviceName << std::endl;
 
   // get the "queue family" for doing graphics
   uint32_t queueFamilyCount;
@@ -254,7 +260,7 @@ int main(int argc, char *argv[]) {
   // create window and vulkan surface
   window = SDL_CreateWindow("How to Vulkan", 1280u, 720u, SDL_WINDOW_VULKAN | SDL_WINDOW_RESIZABLE);
   if (window == nullptr) {
-    std::cout << "Failed to create window: " << SDL_GetError() << std::endl;
+    std::cerr << "Failed to create window: " << SDL_GetError() << std::endl;
   }
   chk(SDL_Vulkan_CreateSurface(window, instance, nullptr, &surface));
   chk(SDL_GetWindowSize(window, &windowSize.x, &windowSize.y));
@@ -302,6 +308,10 @@ int main(int argc, char *argv[]) {
   swapchainImages.resize(imageCount);
   chk(vkGetSwapchainImagesKHR(device, swapchain, &imageCount, swapchainImages.data()));
   swapchainImageViews.resize(imageCount);
+  for (auto i = 0; i < imageCount; i++) {
+		VkImageViewCreateInfo viewCI{ .sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO, .image = swapchainImages[i], .viewType = VK_IMAGE_VIEW_TYPE_2D, .format = imageFormat, .subresourceRange{.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT, .levelCount = 1, .layerCount = 1 } };
+		chk(vkCreateImageView(device, &viewCI, nullptr, &swapchainImageViews[i]));
+	}
 
   // depth attachment
   std::vector<VkFormat> depthFormatList {
@@ -381,7 +391,7 @@ int main(int argc, char *argv[]) {
   ));
 
   VkDeviceSize indexCount = shapes[0].mesh.indices.size();
-  std::cout << "loaded " << indexCount << " instances";
+  std::cerr << "loaded " << indexCount << " instances" << std::endl;
   std::vector<Vertex> vertices {};
   std::vector<uint16_t> indices {};
 
@@ -1052,7 +1062,7 @@ int main(int argc, char *argv[]) {
     vkCmdEndRendering(cb);
 
     VkImageMemoryBarrier2 barrierPresent {
-      .sType = VK_STRUCTURE_TYPE_MEMORY_BARRIER_2,
+      .sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2,
       .srcStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT,
       .srcAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT,
       .dstStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT,
