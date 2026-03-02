@@ -1024,7 +1024,7 @@ int main(int argc, char *argv[]) {
     vkCmdBeginRendering(cb, &renderingInfo);
     VkViewport vp {
       .width = static_cast<float>(windowSize.x),
-      .height = static_cast<float>(windowSize.x),
+      .height = static_cast<float>(windowSize.y),
       .minDepth = 0.0f,
       .maxDepth = 1.0f,
     };
