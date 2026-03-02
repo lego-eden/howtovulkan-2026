@@ -381,6 +381,7 @@ int main(int argc, char *argv[]) {
   ));
 
   VkDeviceSize indexCount = shapes[0].mesh.indices.size();
+  std::cout << "loaded " << indexCount << " instances";
   std::vector<Vertex> vertices {};
   std::vector<uint16_t> indices {};
 
@@ -399,7 +400,7 @@ int main(int argc, char *argv[]) {
       },
       .uv = {
         attrib.texcoords[index.texcoord_index * 2],
-        attrib.texcoords[1.0 - index.texcoord_index * 2 + 1],
+        1.0 - attrib.texcoords[index.texcoord_index * 2 + 1],
       },
     };
     vertices.push_back(v);
