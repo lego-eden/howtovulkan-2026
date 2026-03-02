@@ -995,7 +995,7 @@ int main(int argc, char *argv[]) {
       .loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR,
       .storeOp = VK_ATTACHMENT_STORE_OP_STORE,
       .clearValue {
-        .color = { 0.0f, 0.0f, 0.2f, 1.0f }
+        .color = { 0.0f, 0.0f, 0.0f, 1.0f }
       }
     };
     VkRenderingAttachmentInfo depthAttachmentInfo {
