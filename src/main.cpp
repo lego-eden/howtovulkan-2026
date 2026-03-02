@@ -115,14 +115,14 @@ static inline void chk_impl(VkResult result, const char *file, int line, const c
 }
 
 static inline void chkSwapchain(VkResult result) {
-	if (result < VK_SUCCESS) {
-		if (result == VK_ERROR_OUT_OF_DATE_KHR) {
-			updateSwapchain = true;
-			return;
-		}
-		std::cerr << "Vulkan call returned an error (" << result << ")\n";
-		exit(result);
-	}
+  if (result < VK_SUCCESS) {
+    if (result == VK_ERROR_OUT_OF_DATE_KHR) {
+      updateSwapchain = true;
+      return;
+    }
+    std::cerr << "Vulkan call returned an error (" << result << ")\n";
+    exit(result);
+  }
 }
 
 int main(int argc, char *argv[]) {
@@ -309,9 +309,9 @@ int main(int argc, char *argv[]) {
   chk(vkGetSwapchainImagesKHR(device, swapchain, &imageCount, swapchainImages.data()));
   swapchainImageViews.resize(imageCount);
   for (auto i = 0; i < imageCount; i++) {
-		VkImageViewCreateInfo viewCI{ .sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO, .image = swapchainImages[i], .viewType = VK_IMAGE_VIEW_TYPE_2D, .format = imageFormat, .subresourceRange{.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT, .levelCount = 1, .layerCount = 1 } };
-		chk(vkCreateImageView(device, &viewCI, nullptr, &swapchainImageViews[i]));
-	}
+    VkImageViewCreateInfo viewCI{ .sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO, .image = swapchainImages[i], .viewType = VK_IMAGE_VIEW_TYPE_2D, .format = imageFormat, .subresourceRange{.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT, .levelCount = 1, .layerCount = 1 } };
+    chk(vkCreateImageView(device, &viewCI, nullptr, &swapchainImageViews[i]));
+  }
 
   // depth attachment
   std::vector<VkFormat> depthFormatList {
@@ -1148,71 +1148,70 @@ int main(int argc, char *argv[]) {
     }
 
     if (updateSwapchain) {
-			chk(SDL_GetWindowSize(window, &windowSize.x, &windowSize.y));
-			updateSwapchain = false;
-			chk(vkDeviceWaitIdle(device));
-			chk(vkGetPhysicalDeviceSurfaceCapabilitiesKHR(devices[deviceIndex], surface, &surfaceCaps));
-			swapchainCreateInfo.oldSwapchain = swapchain;
-			swapchainCreateInfo.imageExtent = { .width = static_cast<uint32_t>(windowSize.x), .height = static_cast<uint32_t>(windowSize.y)};
-			chk(vkCreateSwapchainKHR(device, &swapchainCreateInfo, nullptr, &swapchain));
-			for (auto i = 0; i < imageCount; i++) {
-				vkDestroyImageView(device, swapchainImageViews[i], nullptr);
-			}
-			chk(vkGetSwapchainImagesKHR(device, swapchain, &imageCount, nullptr));
-			swapchainImages.resize(imageCount);
-			chk(vkGetSwapchainImagesKHR(device, swapchain, &imageCount, swapchainImages.data()));
-			swapchainImageViews.resize(imageCount);
-			for (auto i = 0; i < imageCount; i++) {
-				VkImageViewCreateInfo viewCI{ .sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO, .image = swapchainImages[i], .viewType = VK_IMAGE_VIEW_TYPE_2D, .format = imageFormat, .subresourceRange = {.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT, .levelCount = 1, .layerCount = 1} };
-				chk(vkCreateImageView(device, &viewCI, nullptr, &swapchainImageViews[i]));
-			}
-			vkDestroySwapchainKHR(device, swapchainCreateInfo.oldSwapchain, nullptr);
-			vmaDestroyImage(allocator, depthImage, depthImageAllocation);
-			vkDestroyImageView(device, depthImageView, nullptr);
-			depthImageCreateInfo.extent = { .width = static_cast<uint32_t>(windowSize.x), .height = static_cast<uint32_t>(windowSize.y), .depth = 1 };
-			VmaAllocationCreateInfo allocCI{ .flags = VMA_ALLOCATION_CREATE_DEDICATED_MEMORY_BIT, .usage = VMA_MEMORY_USAGE_AUTO };
-			chk(vmaCreateImage(allocator, &depthImageCreateInfo, &allocCI, &depthImage, &depthImageAllocation, nullptr));
-			VkImageViewCreateInfo viewCI{ .sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO, .image = depthImage, .viewType = VK_IMAGE_VIEW_TYPE_2D, .format = depthFormat, .subresourceRange = {.aspectMask = VK_IMAGE_ASPECT_DEPTH_BIT, .levelCount = 1, .layerCount = 1 } };
-			chk(vkCreateImageView(device, &viewCI, nullptr, &depthImageView));
-		}
+      chk(SDL_GetWindowSize(window, &windowSize.x, &windowSize.y));
+      updateSwapchain = false;
+      chk(vkDeviceWaitIdle(device));
+      chk(vkGetPhysicalDeviceSurfaceCapabilitiesKHR(devices[deviceIndex], surface, &surfaceCaps));
+      swapchainCreateInfo.oldSwapchain = swapchain;
+      swapchainCreateInfo.imageExtent = { .width = static_cast<uint32_t>(windowSize.x), .height = static_cast<uint32_t>(windowSize.y)};
+      chk(vkCreateSwapchainKHR(device, &swapchainCreateInfo, nullptr, &swapchain));
+      for (auto i = 0; i < imageCount; i++) {
+        vkDestroyImageView(device, swapchainImageViews[i], nullptr);
+      }
+      chk(vkGetSwapchainImagesKHR(device, swapchain, &imageCount, nullptr));
+      swapchainImages.resize(imageCount);
+      chk(vkGetSwapchainImagesKHR(device, swapchain, &imageCount, swapchainImages.data()));
+      swapchainImageViews.resize(imageCount);
+      for (auto i = 0; i < imageCount; i++) {
+        VkImageViewCreateInfo viewCI{ .sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO, .image = swapchainImages[i], .viewType = VK_IMAGE_VIEW_TYPE_2D, .format = imageFormat, .subresourceRange = {.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT, .levelCount = 1, .layerCount = 1} };
+        chk(vkCreateImageView(device, &viewCI, nullptr, &swapchainImageViews[i]));
+      }
+      vkDestroySwapchainKHR(device, swapchainCreateInfo.oldSwapchain, nullptr);
+      vmaDestroyImage(allocator, depthImage, depthImageAllocation);
+      vkDestroyImageView(device, depthImageView, nullptr);
+      depthImageCreateInfo.extent = { .width = static_cast<uint32_t>(windowSize.x), .height = static_cast<uint32_t>(windowSize.y), .depth = 1 };
+      VmaAllocationCreateInfo allocCI{ .flags = VMA_ALLOCATION_CREATE_DEDICATED_MEMORY_BIT, .usage = VMA_MEMORY_USAGE_AUTO };
+      chk(vmaCreateImage(allocator, &depthImageCreateInfo, &allocCI, &depthImage, &depthImageAllocation, nullptr));
+      VkImageViewCreateInfo viewCI{ .sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO, .image = depthImage, .viewType = VK_IMAGE_VIEW_TYPE_2D, .format = depthFormat, .subresourceRange = {.aspectMask = VK_IMAGE_ASPECT_DEPTH_BIT, .levelCount = 1, .layerCount = 1 } };
+      chk(vkCreateImageView(device, &viewCI, nullptr, &depthImageView));
+    }
   }
 
-  // quit
-  vkDestroyPipeline(device, pipeline, nullptr);
-  vkDestroyPipelineLayout(device, pipelineLayout, nullptr);
-
-  vkDestroyDescriptorPool(device, descriptorPool, nullptr);
-
-  vkDestroyDescriptorSetLayout(device, descriptorSetLayoutTex, nullptr);
-
-  for (auto &texture : textures) {
-    vkDestroySampler(device, texture.sampler, nullptr);
-    vkDestroyImageView(device, texture.view, nullptr);
-    vmaDestroyImage(allocator, texture.image, texture.allocation);
-  }
-
-  vkDestroyCommandPool(device, commandPool, nullptr);
-
-  for (uint32_t i = 0; i < maxFramesInFlight; i++) {
-    vkDestroySemaphore(device, renderSemaphores[i], nullptr);
+  // Tear down
+  chk(vkDeviceWaitIdle(device));
+  for (auto i = 0; i < maxFramesInFlight; i++) {
     vkDestroyFence(device, fences[i], nullptr);
+    vkDestroySemaphore(device, presentSemaphores[i], nullptr);
     vmaDestroyBuffer(allocator, shaderDataBuffers[i].buffer, shaderDataBuffers[i].allocation);
   }
-
-  vmaDestroyBuffer(allocator, vBuffer, vBufferAllocation);
-  vkDestroyImageView(device, depthImageView, nullptr);
+  for (auto i = 0; i < renderSemaphores.size(); i++) {
+    vkDestroySemaphore(device, renderSemaphores[i], nullptr);
+  }
   vmaDestroyImage(allocator, depthImage, depthImageAllocation);
+  vkDestroyImageView(device, depthImageView, nullptr);
+  for (auto i = 0; i < swapchainImageViews.size(); i++) {
+    vkDestroyImageView(device, swapchainImageViews[i], nullptr);
+  }
+  vmaDestroyBuffer(allocator, vBuffer, vBufferAllocation);
+  for (auto i = 0; i < textures.size(); i++) {
+    vkDestroyImageView(device, textures[i].view, nullptr);
+    vkDestroySampler(device, textures[i].sampler, nullptr);
+    vmaDestroyImage(allocator, textures[i].image, textures[i].allocation);
+  }
+  vkDestroyDescriptorSetLayout(device, descriptorSetLayoutTex, nullptr);
+  vkDestroyDescriptorPool(device, descriptorPool, nullptr);
+  vkDestroyPipelineLayout(device, pipelineLayout, nullptr);
+  vkDestroyPipeline(device, pipeline, nullptr);
   vkDestroySwapchainKHR(device, swapchain, nullptr);
   vkDestroySurfaceKHR(instance, surface, nullptr);
-  SDL_DestroyWindow(window);
+  vkDestroyCommandPool(device, commandPool, nullptr);
+  vkDestroyShaderModule(device, shaderModule, nullptr);
   vmaDestroyAllocator(allocator);
-  vkDestroyDevice(device, nullptr);
-  vkDestroyInstance(instance, nullptr);
-
-  volkFinalize();
-  SDL_Vulkan_UnloadLibrary();
+  SDL_DestroyWindow(window);
   SDL_QuitSubSystem(SDL_INIT_VIDEO);
   SDL_Quit();
+  vkDestroyDevice(device, nullptr);
+  vkDestroyInstance(instance, nullptr);
 
   return 0;
 }
